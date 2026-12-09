@@ -1,0 +1,87 @@
+{
+  "name": "Restaurant Reservations",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "restaurant",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0b9a7f3e-1c2d-4e5f-8a9b-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "6f1c3a52-9d4e-4b7a-a1f2-7e8d9c0b1a23"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3d2c1b0a-9f8e-4d7c-b6a5-000000000002",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "reservation",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0b9a7f3e-1c2d-4e5f-8a9b-000000000003",
+      "name": "Is it a reservation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=✅ NEW RESERVATION #{{ $json.body.id }} — {{ $json.body.customer_name }}, table for {{ $json.body.party_size }} on {{ $json.body.date }} at {{ $json.body.time }}. See you soon at Sunset Bistro!",
+        "options": {}
+      },
+      "id": "0b9a7f3e-1c2d-4e5f-8a9b-000000000004",
+      "name": "Reservation confirmation",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [500, -100]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=❌ CANCELLATION — reservation #{{ $json.body.id }}{{ $json.body.customer_name ? ' for ' + $json.body.customer_name : '' }} has been cancelled. We hope to see you another time!",
+        "options": {}
+      },
+      "id": "0b9a7f3e-1c2d-4e5f-8a9b-000000000005",
+      "name": "Cancellation notice",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [500, 100]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{ "node": "Is it a reservation?", "type": "main", "index": 0 }]]
+    },
+    "Is it a reservation?": {
+      "main": [
+        [{ "node": "Reservation confirmation", "type": "main", "index": 0 }],
+        [{ "node": "Cancellation notice", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
